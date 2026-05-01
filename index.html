@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🌸 Sorry My Dear Panda – Please Forgive Me 🌸</title>
+    <!-- Google Fonts & Canvas Confetti Library -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* avoid accidental text selection during fun */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffd9e6 40%, #ffc0d4 100%);
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Floating background hearts & pandas */
+        .floating-char {
+            position: fixed;
+            bottom: -10vh;
+            font-size: 1.8rem;
+            animation: floatUp linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        /* Main apology card */
+        .apology-card {
+            background: rgba(255, 250, 245, 0.96);
+            backdrop-filter: blur(3px);
+            border-radius: 80px 80px 90px 90px;
+            max-width: 650px;
+            width: 100%;
+            padding: 30px 28px 45px;
+            box-shadow: 0 40px 60px rgba(0, 0, 0, 0.2), 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 220, 220, 0.9);
+            z-index: 20;
+            position: relative;
+        }
+
+        /* Panda character animation */
+        .panda-icon {
+            font-size: 90px;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: gentleSway 2.5s infinite ease;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+        }
+
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-3deg) translateY(0); }
+            50% { transform: rotate(3deg) translateY(-6px); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #e4586b, #c53a7a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .apology-message {
+            background: #fff5f9;
+            border-radius: 55px;
+            padding: 24px 18px;
+            margin: 20px 0 20px;
+            border-left: 9px solid #ff9eb5;
+            border-right: 9px solid #ffb7cb;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+
+        .apology-message p {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #922e4e;
+            line-height: 1.45;
+        }
+
+        .marks-regret {
+            display: inline-block;
+            background: #ffe0e8;
+            border-radius: 50px;
+            padding: 6px 20px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #bc4e72;
+            margin-top: 12px;
+            box-shadow: inset 0 0 0 1px #ffcddd;
+        }
+
+        .small-sorry {
+            margin-top: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e985a3;
+        }
+
+        /* BUTTON ZONE */
+        .button-zone {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 40px 0 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            min-height: 95px;
+        }
+
+        .btn {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 800;
+            font-size: 1.45rem;
+            padding: 14px 36px;
+            border: none;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.6, 1.1);
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.12);
+            letter-spacing: 1.5px;
+            display: inline-block;
+            z-index: 25;
+        }
+
+        .btn-accept {
+            background: linear-gradient(115deg, #6bc46d, #2f9e4a);
+            color: white;
+            border: 2px solid #daffcf;
+            text-shadow: 0 1px 2px #1d632a;
+        }
+
+        .btn-accept:hover {
+            transform: scale(1.05);
+            background: linear-gradient(115deg, #7fd681, #40b35b);
+            box-shadow: 0 16px 28px rgba(47, 158, 74, 0.4);
+        }
+
+        .btn-notaccept {
+            background: linear-gradient(115deg, #f28b8b, #cf5a5a);
+            color: #fff6f0;
+            border: 2px solid #ffcfcf;
+            transition: transform 0.2s cubic-bezier(0.3, 1.2, 0.6, 1), filter 0.1s;
+            will-change: transform;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* The moving magic */
+        .moving-btn {
+            transition: transform 0.22s cubic-bezier(0.2, 1.2, 0.8, 1);
+        }
+
+        .disabled-btn {
+            opacity: 0.7;
+            filter: grayscale(0.1);
+            pointer-events: none;
+            transform: scale(0.98) !important;
+        }
+
+        /* Cheer & Congrats message */
+        .cheer-message {
+            margin-top: 25px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: rgba(255, 240, 200, 0.95);
+            border-radius: 70px;
+            padding: 18px 12px;
+            color: #c73d72;
+            backdrop-filter: blur(4px);
+            animation: bounceGlow 0.65s ease-out;
+            border: 2px solid #ffc7a2;
+        }
+
+        @keyframes bounceGlow {
+            0% { opacity: 0; transform: scale(0.7); letter-spacing: 4px; }
+            70% { opacity: 1; transform: scale(1.02);}
+            100% { opacity: 1; transform: scale(1); letter-spacing: normal;}
+        }
+
+        .congrats-highlight {
+            display: block;
+            font-size: 2rem;
+            background: linear-gradient(120deg, #ff9a3c, #ff4d6d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 8px;
+        }
+
+        .footnote {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cf7a9a;
+        }
+
+        .tease-notice {
+            background: #ffecf0;
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #db7a9a;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 550px) {
+            .apology-card { padding: 20px 18px 35px; }
+            .btn { font-size: 1.2rem; padding: 10px 28px; }
+            .apology-message p { font-size: 1.1rem; }
+            .button-zone { gap: 25px; }
+            .cheer-message { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="bgAnimContainer"></div>
+
+<div class="apology-card">
+    <div class="panda-icon">🐼🌸💕🐾</div>
+    <h1>Sorry my dear Panda</h1>
+    
+    <div class="apology-message">
+        <p>💔 I'm deeply sorry for hurting you 💔<br>
+        ❌ And for making you get <strong>0 marks</strong> because of me ❌</p>
+        <div class="marks-regret">📉 ZERO marks – all my fault! I messed up terribly 📉</div>
+        <div class="small-sorry">✨ My dearest Panda, you mean the world to me. Please forgive my foolish teasing ✨</div>
+    </div>
+    
+    <div class="button-zone" id="buttonZone">
+        <button class="btn btn-accept" id="acceptBtn">❤️ ACCEPT ❤️</button>
+        <button class="btn btn-notaccept moving-btn" id="notAcceptBtn">😤 NOT ACCEPT 😤</button>
+    </div>
+    <div class="tease-notice">💢 The "NOT ACCEPT" button keeps moving – it wants you to forgive! 💢</div>
+    <div id="responseArea" class="footnote"></div>
+</div>
+
+<script>
+    // DOM Elements
+    const acceptBtn = document.getElementById('acceptBtn');
+    const notAcceptBtn = document.getElementById('notAcceptBtn');
+    const buttonZone = document.getElementById('buttonZone');
+    const responseArea = document.getElementById('responseArea');
+    
+    let isForgiven = false;         // lock after acceptance
+    let currentTranslate = { x: 0, y: 0 };
+    
+    // ----- Beautiful floating background animation (hearts & pandas) -----
+    function createFloater() {
+        const container = document.getElementById('bgAnimContainer');
+        const floater = document.createElement('div');
+        floater.classList.add('floating-char');
+        const icons = ['❤️', '💖', '🐼', '🌸', '💕', '🍃', '✨', '🎀', '🐾', '💗'];
+        floater.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+        const size = Math.random() * 32 + 18;
+        floater.style.fontSize = size + 'px';
+        floater.style.left = Math.random() * 100 + '%';
+        floater.style.animationDuration = Math.random() * 7 + 6 + 's';
+        floater.style.animationDelay = Math.random() * 5 + 's';
+        floater.style.opacity = Math.random() * 0.5 + 0.2;
+        container.appendChild(floater);
+        setTimeout(() => floater.remove(), 11000);
+    }
+    
+    setInterval(() => {
+        createFloater();
+        if (isForgiven) createFloater();  // extra happiness
+    }, 700);
+    for (let i = 0; i < 15; i++) setTimeout(() => createFloater(), i * 150);
+    
+    // ========== SMART MOVEMENT FOR "NOT ACCEPT" BUTTON ==========
+    // moves the button to a random position within safe bounds (stays clickable but dodges)
+    function moveButtonAway() {
+        if (isForgiven) return;
+        
+        // Get the button zone boundaries to keep button inside visible area
+        const zoneRect = buttonZone.getBoundingClientRect();
+        const btnRect = notAcceptBtn.getBoundingClientRect();
+        const parentRect = buttonZone.parentElement ? buttonZone.parentElement.getBoundingClientRect() : zoneRect;
+        
+        // We'll use relative translate within the buttonZone, but keep it from disappearing off-screen
+        const maxShiftX = Math.min(140, zoneRect.width / 2.2);
+        const maxShiftY = Math.min(100, zoneRect.height / 1.8);
+        
+        let deltaX = (Math.random() - 0.5) * maxShiftX * 1.8;
+        let deltaY = (Math.random() - 0.5) * maxShiftY * 1.6;
+        
+        // clamp to avoid extreme edges
+        deltaX = Math.min(maxShiftX, Math.max(-maxShiftX, deltaX));
+        deltaY = Math.min(maxShiftY, Math.max(-maxShiftY, deltaY));
+        
+        // add a small rotation for fun
+        const rotateVal = (Math.random() - 0.5) * 8;
+        notAcceptBtn.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${rotateVal}deg)`;
+        currentTranslate = { x: deltaX, y: deltaY, rot: rotateVal };
+        
+        // add playful visual feedback
+        notAcceptBtn.style.filter = "brightness(1.1) drop-shadow(0 4px 8px rgba(0,0,0,0.2))";
+        setTimeout(() => {
+            if (!isForgiven) notAcceptBtn.style.filter = "";
+        }, 150);
+    }
+    
+    // Show floating playful tooltip near button
+    function showFloatingTip(message, isClick = false) {
+        const tip = document.createElement('div');
+        tip.innerText = message;
+        tip.style.position = 'fixed';
+        tip.style.background = '#fff2e6';
+        tip.style.color = '#c94f6e';
+        tip.style.padding = '6px 18px';
+        tip.style.borderRadius = '60px';
+        tip.style.fontSize = '0.85rem';
+        tip.style.fontWeight = 'bold';
+        tip.style.fontFamily = "'Quicksand', sans-serif";
+        tip.style.boxShadow = '0 8px 20px rgba(0,0,0,0.15)';
+        tip.style.zIndex = '9999';
+        tip.style.whiteSpace = 'nowrap';
+        tip.style.border = '1px solid #ffbcaa';
+        tip.style.pointerEvents = 'none';
+        const rect = notAcceptBtn.getBoundingClientRect();
+        let leftPos = rect.left + rect.width / 2 - 60;
+        let topPos = rect.top - 40;
+        tip.style.left = leftPos + 'px';
+        tip.style.top = topPos + 'px';
+        document.body.appendChild(tip);
+        setTimeout(() => {
+            tip.style.opacity = '0';
+            tip.style.transition = 'opacity 0.25s';
+            setTimeout(() => tip.remove(), 300);
+        }, 850);
+    }
+    
+    // ----- HANDLE "NOT ACCEPT" interactions: move on click, hover, touch -----
+    function handleNotAcceptMove(e) {
+        if (isForgiven) return;
+        e.preventDefault();
+        moveButtonAway();
+        showFloatingTip("🤭 Keep trying? I won't let you reject! 💕", false);
+    }
+    
+    function handleNotAcceptClick(e) {
+        if (isForgiven) return;
+        e.preventDefault();
+        e.stopPropagation();
+        // move vigorously on click!
+        moveButtonAway();
+        showFloatingTip("🚫 You cannot click 'Not Accept' Panda ~ forgive me instead! 🥺", true);
+        // extra wiggle
+        notAcceptBtn.style.transform += ` rotate(${(Math.random() - 0.5) * 12}deg)`;
+        setTimeout(() => {
+            if (!isForgiven && notAcceptBtn.style.transform) {
+                // refresh transform to keep moving feeling
+                moveButtonAway();
+            }
+        }, 100);
+    }
+    
+    // ---- ACCEPT: BEAUTIFUL CHEERS & CONGRATULATIONS! ----
+    function launchSpectacularCheers() {
+        // level 1: big confetti burst
+        canvasConfetti({
+            particleCount: 280,
+            spread: 110,
+            origin: { y: 0.6 },
+            startVelocity: 22,
+            colors: ['#ff6b81', '#ffb347', '#f9d56e', '#8bc34a', '#ff80ab'],
+            decay: 0.9
+        });
+        canvasConfetti({
+            particleCount: 150,
+            spread: 160,
+            origin: { y: 0.5, x: 0.2 },
+            startVelocity: 18,
+            colors: ['#ff9eb5', '#ffc6d0', '#fed7b0']
+        });
+        canvasConfetti({
+            particleCount: 150,
+            spread: 160,
+            origin: { y: 0.5, x: 0.8 },
+            startVelocity: 18
+        });
+        setTimeout(() => {
+            canvasConfetti({
+                particleCount: 500,
+                spread: 85,
+                origin: { y: 0.5 },
+                startVelocity: 26,
+                colors: ['#ff99cc', '#ffcce6', '#b0f7b0', '#ffb347']
+            });
+        }, 180);
+        setTimeout(() => {
+            canvasConfetti({
+                particleCount: 400,
+                spread: 200,
+                origin: { x: 0.5, y: 0.5 },
+                startVelocity: 12,
+                gravity: 1.1,
+                ticks: 220
+            });
+        }, 400);
+        // rainbow cascade
+        setTimeout(() => {
+            canvasConfetti({
+                particleCount: 350,
+                spread: 130,
+                origin: { y: 0.7, x: 0.5 },
+                startVelocity: 14,
+                colors: ['#ff4d6d', '#ffb347', '#3bc9db', '#f7b32b', '#b5838d']
+            });
+        }, 650);
+    }
+    
+    // Add floating congratulations hearts after accept
+    function produceFloatingCongrats() {
+        for (let i = 0; i < 55; i++) {
+            setTimeout(() => {
+                const happyEl = document.createElement('div');
+                happyEl.innerText = ['🎉', '🌸', '❤️', '🐼💕', '✨', '🥳', '🎊', '💖', '😭💗'][Math.floor(Math.random() * 9)];
+                happyEl.style.position = 'fixed';
+                happyEl.style.left = Math.random() * 100 + '%';
+                happyEl.style.bottom = '-30px';
+                happyEl.style.fontSize = (Math.random() * 34 + 20) + 'px';
+                happyEl.style.pointerEvents = 'none';
+                happyEl.style.zIndex = '999';
+                happyEl.style.animation = 'floatUp 1.4s ease-out forwards';
+                document.body.appendChild(happyEl);
+                setTimeout(() => happyEl.remove(), 1500);
+            }, i * 40);
+        }
+    }
+    
+    // Acceptance logic
+    function onAccept() {
+        if (isForgiven) return;
+        isForgiven = true;
+        
+        // SUPER CHEERS + CONGRATULATIONS!
+        launchSpectacularCheers();
+        produceFloatingCongrats();
+        
+        // Disable both buttons further
+        notAcceptBtn.style.pointerEvents = 'none';
+        acceptBtn.style.pointerEvents = 'none';
+        notAcceptBtn.classList.add('disabled-btn');
+        acceptBtn.classList.add('disabled-btn');
+        
+        // Reset not accept transform
+        notAcceptBtn.style.transform = 'translate(0px, 0px) rotate(0deg)';
+        
+        // Beautiful cheer message with congratulations
+        const cheerDiv = document.createElement('div');
+        cheerDiv.classList.add('cheer-message');
+        cheerDiv.innerHTML = `
+            🎉✨ CONGRATULATIONS! ✨🎉<br>
+            💖 You forgave me, my dear Panda! 💖<br>
+            🥳 Thank you for your beautiful heart! 🥳<br>
+            <span class="congrats-highlight">🐼 I'LL NEVER TEASE YOU AGAIN! 🐼</span><br>
+            🌈 You're my everything! 🌈
+        `;
+        responseArea.innerHTML = '';
+        responseArea.appendChild(cheerDiv);
+        
+        // extra loving note
+        const extraNote = document.createElement('div');
+        extraNote.style.marginTop = '15px';
+        extraNote.style.background = '#ffebf0';
+        extraNote.style.borderRadius = '50px';
+        extraNote.style.padding = '12px';
+        extraNote.style.fontWeight = 'bold';
+        extraNote.style.fontSize = '1rem';
+        extraNote.style.color = '#b33b62';
+        extraNote.innerHTML = '💞 LOVE YOU PANDA 💞 <br> 🎀 Together forever, no more teasing! 🎀';
+        responseArea.appendChild(extraNote);
+        
+        // Also change the tease notice to victory message
+        const teaseDiv = document.querySelector('.tease-notice');
+        if (teaseDiv) teaseDiv.innerHTML = '🎉 PANDA FORGAVE ME! CELEBRATION TIME! 🎉';
+        
+        // one final massive confetti after 1 sec
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 500, spread: 150, origin: { y: 0.8 } });
+        }, 900);
+    }
+    
+    // attach events: moving on hover and click for NotAcceptBtn
+    function bindSlipperyEvents() {
+        // hover + touchstart cause movement
+        notAcceptBtn.addEventListener('mouseenter', handleNotAcceptMove);
+        notAcceptBtn.addEventListener('touchstart', handleNotAcceptMove, { passive: false });
+        // click also moves & prevents rejection
+        notAcceptBtn.addEventListener('click', handleNotAcceptClick);
+        acceptBtn.addEventListener('click', onAccept);
+    }
+    
+    bindSlipperyEvents();
+    
+    // initial playful moves to tease
+    setTimeout(() => {
+        if (!isForgiven) {
+            moveButtonAway();
+            setTimeout(() => { if (!isForgiven) moveButtonAway(); }, 700);
+        }
+    }, 800);
+    
+    // Add a breathing effect to Accept button
+    let breathing = setInterval(() => {
+        if (!isForgiven && acceptBtn) {
+            acceptBtn.style.transform = 'scale(1.02)';
+            setTimeout(() => { if (!isForgiven && acceptBtn) acceptBtn.style.transform = 'scale(1)'; }, 400);
+        } else {
+            clearInterval(breathing);
+        }
+    }, 2000);
+    
+    // Reset movement avoidance on window resize for better UX
+    window.addEventListener('resize', () => {
+        if (!isForgiven && notAcceptBtn.style.transform !== 'translate(0px, 0px) rotate(0deg)') {
+            notAcceptBtn.style.transform = 'translate(0px, 0px)
